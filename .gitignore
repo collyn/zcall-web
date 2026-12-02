@@ -1,0 +1,5 @@
+service/target/
+*.zip
+*.xpi
+.DS_Store
+dist/
