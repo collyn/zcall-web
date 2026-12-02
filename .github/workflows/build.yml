@@ -72,6 +72,8 @@ jobs:
           (cd extension && zip -qr -X ../out/extension-chrome.zip . -x '*.DS_Store')
           node tools/build-firefox.mjs
           (cd dist/firefox && zip -qr -X ../../out/extension-firefox.zip . -x '*.DS_Store')
+          node tools/build-chrome-store.mjs
+          (cd dist/chrome-store && zip -qr -X ../../out/extension-chrome-store.zip . -x '*.DS_Store')
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: extension
@@ -133,6 +135,8 @@ jobs:
             fi
           done
           cp artifacts/extension/extension-chrome.zip "release/zcall-web-extension-$v-chrome.zip"
+          # for upload to the Chrome Web Store (no `key`); users install from the store instead
+          cp artifacts/extension/extension-chrome-store.zip "release/zcall-web-extension-$v-chrome-webstore-upload.zip"
           cp artifacts/firefox-signed/*.xpi "release/zcall-web-extension-$v-firefox.xpi"
           (cd release && sha256sum * > SHA256SUMS)
           ls -l release; cat release/SHA256SUMS

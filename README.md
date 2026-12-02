@@ -48,7 +48,7 @@ Quyền extension xin và lý do:
 
 Cần biết: cuộc gọi Zalo **không mã hoá đầu cuối** — đó là thiết kế của Zalo, extension không thay đổi được; cuộc gọi nhóm mà máy chủ không cấp khoá sẽ có cảnh báo đỏ *Không mã hoá*. Các giới hạn khác được ghi rõ trong tài liệu.
 
-Chi tiết kỹ thuật và danh sách các biện pháp bảo vệ: mục *Bảo mật* trong [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Phát hiện lỗ hổng xin báo riêng qua *Security → Report a vulnerability* của repo thay vì mở issue công khai.
+Chính sách quyền riêng tư đầy đủ: [PRIVACY.md](PRIVACY.md). Chi tiết kỹ thuật và danh sách các biện pháp bảo vệ: mục *Bảo mật* trong [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Phát hiện lỗ hổng xin báo riêng qua *Security → Report a vulnerability* của repo thay vì mở issue công khai.
 
 ## Tính năng
 
