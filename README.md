@@ -123,7 +123,7 @@ Tự build thay vì tải (Rust ≥ 1.88): `cd service && cargo build --release`
 Tải `zcall-web-extension-v…-chrome.zip` hoặc `…-firefox.xpi` từ cùng [bản phát hành](https://github.com/collyn/zcall-web/releases/latest) (hoặc dùng thẳng mã nguồn):
 
 - **Chrome / Edge / Brave / Chromium** (≥ 116): giải nén file zip vào một thư mục cố định → `chrome://extensions` → bật *Developer mode* → *Load unpacked* → chọn thư mục đó. (Từ mã nguồn: chọn thư mục `extension/`.)
-- **Firefox** (≥ 130): mở file `…-firefox.xpi` bằng Firefox (kéo thả vào cửa sổ, hoặc `about:addons` → ⚙ → *Install Add-on From File…*) → *Add*. Bản `.xpi` đã được Mozilla ký (phát hành ngoài AMO), cài vĩnh viễn như add-on bình thường. (Từ mã nguồn: `node tools/build-firefox.mjs` rồi nạp `dist/firefox/manifest.json` ở `about:debugging` — bản này chưa ký nên chỉ chạy tới khi đóng Firefox.)
+- **Firefox** (≥ 130): **[bấm vào đây bằng Firefox để cài](https://github.com/collyn/zcall-web/releases/download/v0.1.1/zcall-web-extension-v0.1.1-firefox.xpi)** (v0.1.1) → *Add*. Hoặc tải file `…-firefox.xpi` rồi mở bằng Firefox (kéo thả vào cửa sổ, hoặc `about:addons` → ⚙ → *Install Add-on From File…*) → *Add*. Bản `.xpi` đã được Mozilla ký (phát hành ngoài AMO), cài vĩnh viễn như add-on bình thường. (Từ mã nguồn: `node tools/build-firefox.mjs` rồi nạp `dist/firefox/manifest.json` ở `about:debugging` — bản này chưa ký nên chỉ chạy tới khi đóng Firefox.)
 
 Mở trang *Tuỳ chọn* của extension: thấy **zcall-web · Sẵn sàng** là xong. Nên bấm *Cấp quyền micro & camera* luôn ở đó.
 
@@ -163,7 +163,7 @@ cd service
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 ```
 
-Phát hành: đặt cùng một phiên bản trong `extension/manifest.json` và `service/Cargo.toml`, rồi đẩy tag `v<phiên bản>` (ví dụ `git tag v0.1.0 && git push origin v0.1.0`). GitHub Actions build zcall-web cho 5 nền tảng, đóng gói extension cho Chrome, gửi bản Firefox cho Mozilla ký (kênh *unlisted*, cần secret `AMO_JWT_ISSUER` / `AMO_JWT_SECRET`), tạo `SHA256SUMS` + chứng thực nguồn build, và tạo một bản phát hành **nháp** để bạn xem lại rồi bấm *Publish*.
+Phát hành: đặt cùng một phiên bản trong `extension/manifest.json` và `service/Cargo.toml`, cập nhật link `.xpi` ở mục Cài đặt, rồi đẩy tag `v<phiên bản>` (ví dụ `git tag v0.1.0 && git push origin v0.1.0`). GitHub Actions build zcall-web cho 5 nền tảng, đóng gói extension cho Chrome, gửi bản Firefox cho Mozilla ký (kênh *unlisted*, cần secret `AMO_JWT_ISSUER` / `AMO_JWT_SECRET`), tạo `SHA256SUMS` + chứng thực nguồn build, và tạo một bản phát hành **nháp** để bạn xem lại rồi bấm *Publish*.
 
 Extension là JavaScript thuần, sửa xong chỉ cần tải lại extension (và tab chat.zalo.me nếu sửa `page-hook.js` / `content.js`). `service/tests/vectors*.json` được sinh từ cài đặt JavaScript gốc của engine cuộc gọi, để bảo đảm bản Rust cho ra đúng từng byte.
 
