@@ -22,8 +22,9 @@ jobs:
           # 22.04: the binary then runs on glibc >= 2.35 (Ubuntu 22.04, Debian 12, Mint 21, …)
           - { os: ubuntu-22.04, name: linux-x86_64, target: x86_64-unknown-linux-gnu, exe: zcall-web }
           - { os: ubuntu-22.04-arm, name: linux-arm64, target: aarch64-unknown-linux-gnu, exe: zcall-web }
-          - { os: macos-latest, name: macos-arm64, target: aarch64-apple-darwin, exe: zcall-web }
-          - { os: macos-latest, name: macos-x86_64, target: x86_64-apple-darwin, exe: zcall-web }
+          # Intel macOS is cross-built in the same job (its tests cannot run on Apple silicon);
+          # a second macOS job often waits for a runner until it is cancelled.
+          - { os: macos-latest, name: macos-arm64, target: aarch64-apple-darwin, exe: zcall-web, extra: x86_64-apple-darwin, extra_name: macos-x86_64 }
           - { os: windows-latest, name: windows-x86_64, target: x86_64-pc-windows-msvc, exe: zcall-web.exe }
     runs-on: ${{ matrix.os }}
     defaults:
@@ -37,18 +38,26 @@ jobs:
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
         with:
           toolchain: stable
-          targets: ${{ matrix.target }}
+          targets: ${{ matrix.target }}${{ matrix.extra && format(',{0}', matrix.extra) || '' }}
           components: clippy, rustfmt
       - run: cargo fmt --check
       - run: cargo clippy --locked --release --all-targets --target ${{ matrix.target }} -- -D warnings
-      # macos-x86_64 is cross-built on Apple silicon: its tests cannot run there
-      - if: matrix.name != 'macos-x86_64'
-        run: cargo test --locked --release --target ${{ matrix.target }}
+      - run: cargo test --locked --release --target ${{ matrix.target }}
       - run: cargo build --locked --release --target ${{ matrix.target }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: zcall-web-${{ matrix.name }}
           path: service/target/${{ matrix.target }}/release/${{ matrix.exe }}
+          if-no-files-found: error
+      - if: matrix.extra
+        run: |
+          cargo clippy --locked --release --all-targets --target ${{ matrix.extra }} -- -D warnings
+          cargo build --locked --release --target ${{ matrix.extra }}
+      - if: matrix.extra
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: zcall-web-${{ matrix.extra_name }}
+          path: service/target/${{ matrix.extra }}/release/${{ matrix.exe }}
           if-no-files-found: error
 
   extension:
