@@ -22,6 +22,6 @@ delete m.key; // Chrome only: fixes the Chrome extension ID
 delete m.minimum_chrome_version;
 // a service worker imports native.js / sync.js itself; an event page lists them
 m.background = { scripts: ['src/native.js', 'src/sync.js', m.background.service_worker] };
-m.browser_specific_settings = { gecko: { id: 'zalo-web-call@local', strict_min_version: '130.0' } };
+m.browser_specific_settings = { gecko: { id: 'zcall-web@collyn', strict_min_version: '130.0' } };
 writeFileSync(join(out, 'manifest.json'), JSON.stringify(m, null, 2) + '\n');
 console.log(`Firefox build: ${out}`);

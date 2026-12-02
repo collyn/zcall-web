@@ -20,7 +20,7 @@ use serde_json::{json, Value};
 pub const HOST_NAME: &str = "zalo_web_call";
 /// ID of the extension as loaded from this repository (fixed by `key` in its manifest).
 pub const CHROME_EXTENSION_ID: &str = "belkcmmemknbhomkipfhjgbkcjlncddm";
-pub const FIREFOX_EXTENSION_ID: &str = "zalo-web-call@local";
+pub const FIREFOX_EXTENSION_ID: &str = "zcall-web@collyn";
 const DESCRIPTION: &str = "ZCall Web media bridge (zcall-web)";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
