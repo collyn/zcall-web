@@ -1,0 +1,119 @@
+name: build
+
+# Every push / PR: check + build. A tag v<version> (same as manifest.json and Cargo.toml)
+# also publishes a draft GitHub Release with the extension and zcall-web for each OS.
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Actions are pinned by commit (tag in the comment) so a moved tag cannot change the build.
+jobs:
+  zcall-web:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 22.04: the binary then runs on glibc >= 2.35 (Ubuntu 22.04, Debian 12, Mint 21, …)
+          - { os: ubuntu-22.04, name: linux-x86_64, target: x86_64-unknown-linux-gnu, exe: zcall-web }
+          - { os: ubuntu-22.04-arm, name: linux-arm64, target: aarch64-unknown-linux-gnu, exe: zcall-web }
+          - { os: macos-latest, name: macos-arm64, target: aarch64-apple-darwin, exe: zcall-web }
+          - { os: macos-latest, name: macos-x86_64, target: x86_64-apple-darwin, exe: zcall-web }
+          - { os: windows-latest, name: windows-x86_64, target: x86_64-pc-windows-msvc, exe: zcall-web.exe }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: service
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target }}
+          components: clippy, rustfmt
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --release --all-targets --target ${{ matrix.target }} -- -D warnings
+      # macos-x86_64 is cross-built on Apple silicon: its tests cannot run there
+      - if: matrix.name != 'macos-x86_64'
+        run: cargo test --locked --release --target ${{ matrix.target }}
+      - run: cargo build --locked --release --target ${{ matrix.target }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: zcall-web-${{ matrix.name }}
+          path: service/target/${{ matrix.target }}/release/${{ matrix.exe }}
+          if-no-files-found: error
+
+  extension:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Syntax check
+        run: for f in extension/src/*.js tools/*.mjs; do node --check "$f"; done
+      - name: Versions agree
+        run: |
+          ext=$(node -p "require('./extension/manifest.json').version")
+          crate=$(sed -n 's/^version = "\(.*\)"/\1/p' service/Cargo.toml | head -1)
+          echo "extension $ext, zcall-web $crate"
+          test "$ext" = "$crate"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then test "${GITHUB_REF#refs/tags/v}" = "$ext"; fi
+      - name: Package
+        run: |
+          mkdir -p out
+          (cd extension && zip -qr -X ../out/extension-chrome.zip . -x '*.DS_Store')
+          node tools/build-firefox.mjs
+          (cd dist/firefox && zip -qr -X ../../out/extension-firefox.zip . -x '*.DS_Store')
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: extension
+          path: out/
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [zcall-web, extension]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write      # create the release
+      id-token: write      # build provenance
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: artifacts
+      - name: Name the files
+        run: |
+          v="${GITHUB_REF_NAME}"
+          mkdir release
+          for d in artifacts/zcall-web-*; do
+            p="${d#artifacts/zcall-web-}"
+            if [ -f "$d/zcall-web.exe" ]; then
+              cp "$d/zcall-web.exe" "release/zcall-web-$v-$p.exe"
+            else
+              cp "$d/zcall-web" "release/zcall-web-$v-$p"
+              chmod +x "release/zcall-web-$v-$p"
+            fi
+          done
+          cp artifacts/extension/extension-chrome.zip "release/zcall-web-extension-$v-chrome.zip"
+          cp artifacts/extension/extension-firefox.zip "release/zcall-web-extension-$v-firefox.zip"
+          (cd release && sha256sum * > SHA256SUMS)
+          ls -l release; cat release/SHA256SUMS
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: release/*
+      # A draft: check it, then publish it by hand on GitHub.
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/* \
+            --repo "$GITHUB_REPOSITORY" --draft --generate-notes --title "ZCall Web $GITHUB_REF_NAME"
