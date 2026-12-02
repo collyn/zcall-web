@@ -240,7 +240,7 @@ pub fn parse_room(data: &[u8]) -> Option<Vec<u32>> {
     if !data.len().is_multiple_of(4) {
         return None;
     }
-    Some(data.chunks_exact(4).map(|c| u32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect())
+    Some(data.as_chunks::<4>().0.iter().map(|c| u32::from_le_bytes(*c)).collect())
 }
 
 /// Wrap an outgoing media packet: type byte + server token + payload.

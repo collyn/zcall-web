@@ -108,7 +108,7 @@ Move-Item "$env:USERPROFILE\Downloads\zcall-web-v*-windows-*.exe" "$dir\zcall-we
 ```
 </details>
 
-Tự build thay vì tải (Rust ≥ 1.75): `cd service && cargo build --release`, rồi dùng `service/target/release/zcall-web` thay cho file tải về.
+Tự build thay vì tải (Rust ≥ 1.88): `cd service && cargo build --release`, rồi dùng `service/target/release/zcall-web` thay cho file tải về.
 
 `--install` ghi đường dẫn của chính file đó cho mọi trình duyệt tìm thấy trên máy (Chrome, Chromium, Edge, Brave, Vivaldi, Opera, Firefox) — chỉ trong thư mục người dùng, không đụng tới hệ thống. Gỡ: `zcall-web --uninstall` rồi xoá file.
 
