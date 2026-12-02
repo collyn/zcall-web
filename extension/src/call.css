@@ -1,0 +1,177 @@
+/* Zalo PC's call window: dark, a round avatar (voice) or the peer's picture
+   (video) in the middle, green timer top left, our picture top right, and a
+   bottom bar with camera / mic pills around a red hang-up button. */
+:root {
+  --bg: #1f1f1f;
+  --bar: #141414;
+  --fg: #fff;
+  --muted: rgba(255, 255, 255, .65);
+  --pill: #262626;
+  --pill-border: #3d3d3d;
+  --hover: rgba(255, 255, 255, .1);
+  --label: rgba(0, 0, 0, .6);
+  --ok: #1fb35a;
+  --danger: #f04848;
+  --timer: #1dc25b;
+  --accent: #0068ff;
+  --bar-h: 56px;
+  color-scheme: dark;
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: #000; color: var(--fg); overflow: hidden; user-select: none; }
+body.video { background: var(--bg); }
+[hidden] { display: none !important; }
+
+.label {
+  padding: 3px 8px; background: var(--label); color: #fff;
+  font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ---- backdrop: the avatar, blurred */
+#backdrop {
+  position: fixed; inset: -80px; background: #000 center / cover no-repeat;
+  filter: blur(50px) brightness(.45);
+}
+body.video.has-remote #backdrop { display: none; }
+
+/* ---- the peer's picture */
+#remote { display: none; }
+body.video.has-remote #remote {
+  display: block; position: fixed; top: 0; left: 0; width: 100%; height: calc(100% - var(--bar-h));
+  object-fit: contain;
+}
+#peerLabel { display: none; position: fixed; left: 6px; bottom: calc(var(--bar-h) + 4px); z-index: 2; max-width: 40%; }
+body.video.has-remote #peerLabel { display: block; }
+
+/* ---- our picture: full while it rings, a tile top right once the peer's shows */
+#selfTile { display: none; }
+body.video.cam-on #selfTile {
+  display: block; position: fixed; top: 0; left: 0; width: 100%; height: calc(100% - var(--bar-h)); z-index: 0;
+}
+body.video.cam-on.has-remote #selfTile {
+  top: 6px; right: 6px; left: auto; width: 17%; max-width: 170px; min-width: 120px; height: auto;
+  aspect-ratio: 4 / 3; z-index: 2; background: #000;
+}
+#self { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+#selfTile .label { display: none; position: absolute; left: 0; bottom: 0; max-width: 100%; }
+body.video.has-remote #selfTile .label { display: block; }
+
+/* ---- timer, top left */
+#timerBox { position: fixed; top: 6px; left: 6px; z-index: 3; padding: 4px 8px; background: var(--label); }
+#timer { color: var(--timer); font: 700 12px/1.2 ui-monospace, "DejaVu Sans Mono", monospace; letter-spacing: .5px; }
+body:not([data-phase="connected"]) #timerBox { display: none; }
+
+/* ---- avatar in the middle (voice, ringing, peer camera off) */
+.who {
+  position: fixed; inset: 0 0 var(--bar-h); z-index: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center;
+}
+body.video.has-remote .who { display: none; }
+body.video.cam-on:not(.has-remote) .who { background: rgba(0, 0, 0, .35); }
+.ava { position: relative; width: 160px; height: 160px; margin-bottom: 14px; }
+#avatar, #initial {
+  position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%;
+  border: 2px solid #fff; object-fit: cover;
+}
+#initial { display: grid; place-items: center; font-size: 60px; font-weight: 600; background: var(--accent); }
+body[data-phase="outgoing"] .ava, body[data-phase="incoming"] .ava { animation: breathe 2s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .ava { animation: none !important; } }
+#title { margin: 0; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+body[data-phase="connected"] #title { display: none; }
+#status { margin: 0; color: var(--muted); }
+body[data-phase="connected"]:not(.video) #status { display: none; }
+.note { margin: 8px 0 0; padding: 3px 10px; border-radius: 999px; background: var(--label); color: var(--muted); font-size: 12px; }
+
+/* ---- bottom bar */
+.bar {
+  position: fixed; left: 0; right: 0; bottom: 0; height: var(--bar-h); z-index: 3;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 12px; background: var(--bar);
+}
+.side { display: flex; align-items: center; gap: 8px; }
+.side.right { justify-content: flex-end; }
+.controls { display: flex; align-items: center; gap: 20px; }
+
+.pill {
+  display: flex; align-items: center; height: 40px; border-radius: 20px;
+  background: var(--pill); border: 1px solid var(--pill-border); overflow: hidden;
+}
+.pill button {
+  height: 100%; border: 0; background: transparent; color: #fff; cursor: pointer; display: grid; place-items: center;
+}
+.pill button:hover { background: var(--hover); }
+.pill-main { width: 44px; padding-left: 4px; }
+.chev { width: 34px; padding-right: 4px; }
+.pill:has(button:disabled) { opacity: .45; }
+.pill button:disabled { cursor: default; background: transparent; }
+
+.round {
+  width: 42px; height: 42px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  display: grid; place-items: center; color: #fff; transition: filter .15s ease, transform .1s ease;
+}
+.round:hover { filter: brightness(1.12); }
+.round:active { transform: scale(.94); }
+.round.danger { background: var(--danger); }
+.round.ok { background: var(--ok); }
+body[data-phase="incoming"] #accept { animation: nudge 1.2s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateY(-3px); } }
+body[data-phase="ended"] #hangup { background: var(--pill); border: 1px solid var(--pill-border); }
+
+.icon {
+  width: 34px; height: 34px; border: 0; border-radius: 6px; background: transparent; color: #fff;
+  display: grid; place-items: center; cursor: pointer;
+}
+.icon:hover { background: var(--hover); }
+body:not(.video) #fullscreen { display: none; }
+body[data-phase="incoming"] #share, body[data-phase="ended"] #share { display: none; }
+.icon:disabled { opacity: .35; cursor: default; background: transparent; }
+#share[aria-pressed="true"] { background: var(--accent); }
+body.sharing #self { transform: none; object-fit: contain; background: #000; }
+
+button:focus-visible, summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+svg.fill { fill: currentColor; stroke: none; }
+svg.fill .line, svg.fill .slash { fill: none; stroke: currentColor; stroke-width: 2; }
+svg.fill .slash { stroke: var(--danger); stroke-width: 2.2; }
+.round svg { width: 22px; height: 22px; }
+.pill-main .off { display: none; }
+.pill-main[aria-pressed="true"] .on { display: none; }
+.pill-main[aria-pressed="true"] .off { display: block; }
+
+/* which controls each phase shows */
+.for-call, .for-incoming, .for-incoming-video { display: none; }
+body:not([data-phase="incoming"]):not([data-phase="ended"]) .for-call { display: flex; }
+body[data-phase="incoming"] .for-incoming { display: grid; }
+body.video[data-phase="incoming"] .for-incoming-video { display: grid; }
+#accept .cam, body.video #accept .voice { display: none; }
+body.video #accept .cam { display: block; }
+
+/* ---- device menu */
+#menu {
+  position: fixed; z-index: 10; min-width: 220px; max-width: calc(100vw - 16px); padding: 6px 0;
+  background: #2b2b2b; border: 1px solid var(--pill-border); border-radius: 8px; box-shadow: 0 6px 24px rgba(0, 0, 0, .5);
+}
+#menu button {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 12px; border: 0; background: transparent;
+  color: #fff; text-align: left; font: inherit; cursor: pointer;
+}
+#menu button:hover { background: var(--hover); }
+#menu button[aria-checked="true"]::before { content: "✓"; width: 12px; }
+#menu button[aria-checked="false"]::before { content: ""; width: 12px; }
+#menu .empty { padding: 7px 12px; color: var(--muted); }
+
+/* ---- log */
+#debug summary {
+  list-style: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  cursor: pointer; font: italic 600 12px/1 serif; background: var(--pill); color: var(--muted);
+}
+#debug summary::-webkit-details-marker { display: none; }
+#log {
+  position: fixed; left: 8px; bottom: calc(var(--bar-h) + 8px); margin: 0; padding: 10px;
+  max-height: 55vh; width: min(560px, calc(100vw - 16px)); overflow: auto; border-radius: 8px;
+  background: rgba(0, 0, 0, .85); color: #cfd6dd; font-size: 11px; white-space: pre-wrap; word-break: break-all; user-select: text;
+}

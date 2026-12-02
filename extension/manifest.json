@@ -1,0 +1,63 @@
+{
+  "manifest_version": 3,
+  "name": "ZCall Web",
+  "version": "0.1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzd/hsiM8Li3wWrGpv+qSnJTg2q/got5i5y5d67744v0zttvIT6CY2Cgm1BYqvp8R+0z9mEoLg0DzbsgC/gzkzg8ltZl50GnmjrJ6CVaDOLbewQpyX/G8mKPv7w5+rH4yJXuYJqAUum6MW7Huq0XZ3xJzjlH8IqBC4IqWAqjqlxfNxOzErJKHxxnq+sPUxS6EhaGcTX8+Q/6JcINX1HH3t1NTUsR8BgMhO2k2BxGg33V0OQJaeE3GOZ33WvwuKt92A6dKC+gH4jx7a4dY4E+TNKAGPIhnbzRctaAucfBqAZcb5Tmdb8/ZVFn7fKhwYs+tkgwzP3Aqp09rCIuVIcPWNQIDAQAB",
+  "description": "Gọi thoại, gọi video (1-1 và nhóm) và lưu tin nhắn về máy cho Zalo Web. Dự án độc lập, không liên kết với VNG. Không gửi dữ liệu đi đâu ngoài máy chủ của Zalo.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "storage",
+    "nativeMessaging",
+    "alarms",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://chat.zalo.me/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chat.zalo.me/*"
+      ],
+      "js": [
+        "src/page-hook.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://chat.zalo.me/*"
+      ],
+      "js": [
+        "src/content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup.html",
+    "default_title": "ZCall Web — gọi điện cho Zalo Web",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "options_ui": {
+    "page": "src/options.html",
+    "open_in_tab": true
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://*.zadn.vn https://*.zdn.vn https://*.zalo.me https://*.zaloapp.com https://*.dlmd.me https://*.dlfl.vn; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+  }
+}

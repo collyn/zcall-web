@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZCall Web — Tuỳ chọn</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="options">
+  <header>
+    <div class="brand">
+      <img class="logo" src="../icons/icon-128.png" alt="">
+      <h1>ZCall Web</h1>
+    </div>
+    <span id="version" class="muted small"></span>
+  </header>
+
+  <!-- zcall-web -->
+  <section class="card" aria-labelledby="hostTitle">
+    <div class="card-head">
+      <h2 id="hostTitle">zcall-web</h2>
+      <span id="hostPill" class="pill">Đang kiểm tra</span>
+    </div>
+    <p class="lead">Chương trình nhỏ trên máy lo phần âm thanh, hình ảnh và kho tin nhắn. Trình duyệt tự bật nó khi cần và nó tự thoát — không có gì chạy nền.</p>
+    <div class="row">
+      <button id="check" class="btn" type="button">Kiểm tra lại</button>
+      <span id="hostDetail" class="muted small grow" role="status"></span>
+    </div>
+    <details id="install">
+      <summary>Hướng dẫn cài đặt</summary>
+      <ol class="steps">
+        <li>
+          <b>Tải zcall-web</b> từ <a href="https://github.com/collyn/zcall-web/releases/latest" target="_blank" rel="noopener noreferrer">trang phát hành</a>, đúng file cho máy của bạn (<code>…-linux-x86_64</code>, <code>…-macos-arm64</code> cho chip Apple, <code>…-windows-x86_64.exe</code>…), và để trong thư mục <b>Tải xuống</b> (Downloads).
+          <span class="muted">Hoặc tự build: <code>cd service &amp;&amp; cargo build --release</code>, rồi đổi tên file trong lệnh dưới đây cho khớp.</span>
+        </li>
+        <li>
+          <b>Mở Terminal và chạy khối lệnh dưới đây.</b> Nó chuyển zcall-web vào một thư mục cố định rồi đăng ký với các trình duyệt có trên máy.
+          <div class="tabs" role="tablist" aria-label="Hệ điều hành">
+            <button type="button" role="tab" data-os="linux">Linux</button>
+            <button type="button" role="tab" data-os="mac">macOS</button>
+            <button type="button" role="tab" data-os="win">Windows</button>
+          </div>
+          <div class="code" data-os="linux">
+            <pre>mkdir -p ~/.local/bin
+mv ~/Downloads/zcall-web-v*-* ~/.local/bin/zcall-web
+chmod +x ~/.local/bin/zcall-web
+~/.local/bin/zcall-web --install</pre>
+            <button type="button" class="copy">Sao chép</button>
+          </div>
+          <div class="code" data-os="mac">
+            <pre>mkdir -p ~/.local/bin
+mv ~/Downloads/zcall-web-v*-* ~/.local/bin/zcall-web
+chmod +x ~/.local/bin/zcall-web
+xattr -d com.apple.quarantine ~/.local/bin/zcall-web 2&gt;/dev/null
+~/.local/bin/zcall-web --install</pre>
+            <button type="button" class="copy">Sao chép</button>
+          </div>
+          <div class="code" data-os="win">
+            <pre>$dir = "$env:LOCALAPPDATA\Programs\zcall-web"
+New-Item -ItemType Directory -Force $dir | Out-Null
+Move-Item "$env:USERPROFILE\Downloads\zcall-web-v*-windows-*.exe" "$dir\zcall-web.exe" -Force
+&amp; "$dir\zcall-web.exe" --install</pre>
+            <button type="button" class="copy">Sao chép</button>
+          </div>
+          <p class="muted small" data-os="linux">Firefox bản Snap (mặc định trên Ubuntu) sẽ hỏi quyền một lần khi khởi chạy zcall-web. Trình duyệt cài bằng Flatpak và Chromium bản Snap không chạy được.</p>
+          <p class="muted small" data-os="mac">Dòng <code>xattr</code> gỡ chặn của macOS với file tải từ mạng.</p>
+          <p class="muted small" data-os="win">Chạy trong <b>PowerShell</b> (bấm Start, gõ PowerShell). Không cần quyền quản trị.</p>
+        </li>
+        <li><b>Tải lại extension</b> (trang <code>chrome://extensions</code> → nút tải lại của ZCall Web).</li>
+        <li><b>Bấm “Kiểm tra lại”</b> ở trên — thấy <span class="pill ok">Sẵn sàng</span> là xong.</li>
+      </ol>
+      <p class="muted small">Gỡ: chạy <code>zcall-web --uninstall</code> rồi xoá file.</p>
+    </details>
+  </section>
+
+  <!-- devices -->
+  <section class="card" aria-labelledby="devTitle">
+    <div class="card-head"><h2 id="devTitle">Micro &amp; camera</h2></div>
+    <p class="lead">Cấp quyền một lần ở đây để cửa sổ cuộc gọi không phải hỏi lại.</p>
+    <div class="row">
+      <button id="perm" class="btn" type="button">Cấp quyền micro &amp; camera</button>
+      <span id="permResult" class="muted small grow" role="status"></span>
+    </div>
+  </section>
+
+  <!-- archive -->
+  <section class="card" aria-labelledby="storeTitle">
+    <div class="card-head">
+      <h2 id="storeTitle">Lưu tin nhắn</h2>
+      <label class="switch" title="Lưu tin nhắn về máy"><input type="checkbox" id="storeOn" aria-label="Lưu tin nhắn về máy"><span></span></label>
+    </div>
+    <p class="lead">Zalo Web chỉ giữ khoảng 14 ngày gần nhất và mất hết khi đăng xuất. Khi bật, cứ vài phút tin nhắn, danh bạ, nhóm và ảnh / file được chép về một thư mục trên máy (SQLite + <code>media</code>). Không chép khoá mã hoá đầu cuối hay token đăng nhập. Cần mở tab chat.zalo.me.</p>
+    <div class="stats" id="stats" hidden>
+      <div class="stat"><b id="statMessages">0</b><span>tin nhắn</span></div>
+      <div class="stat"><b id="statMedia">0</b><span>ảnh / file đã tải</span></div>
+      <div class="stat"><b id="statBytes">0</b><span>dung lượng</span></div>
+    </div>
+    <p id="storeStatus" class="muted small" role="status"></p>
+    <div class="row">
+      <button id="storeSync" class="btn" type="button">Đồng bộ ngay</button>
+      <button id="storeView" class="btn primary" type="button">Xem lịch sử</button>
+    </div>
+    <div>
+      <label class="field" for="storeDir">Thư mục lưu</label>
+      <div class="row mt6">
+        <input id="storeDir" class="grow" spellcheck="false" placeholder="đường dẫn tuyệt đối">
+        <button id="storeDirSave" class="btn" type="button">Đổi</button>
+      </div>
+      <label class="check small mt8"><input type="checkbox" id="storeMove" checked> Chuyển dữ liệu đang có sang thư mục mới</label>
+      <p id="storeInfo" class="muted small mt6" role="status"></p>
+    </div>
+  </section>
+
+  <!-- backup -->
+  <section class="card" aria-labelledby="backupTitle">
+    <div class="card-head"><h2 id="backupTitle">Sao lưu &amp; khôi phục</h2></div>
+    <p class="lead">Gói toàn bộ kho (cơ sở dữ liệu + ảnh / file) vào một file .zip, hoặc nạp lại từ file đó.</p>
+    <div>
+      <label class="field" for="backupPath">File .zip (đường dẫn tuyệt đối)</label>
+      <input id="backupPath" class="mt6" spellcheck="false">
+    </div>
+    <div class="row">
+      <button id="backup" class="btn" type="button">Sao lưu</button>
+      <button id="restore" class="btn danger" type="button">Khôi phục</button>
+      <label class="check small"><input type="checkbox" id="restoreOverwrite"> Ghi đè dữ liệu đang có</label>
+    </div>
+    <p id="backupResult" class="muted small" role="status"></p>
+  </section>
+
+  <script src="ui.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

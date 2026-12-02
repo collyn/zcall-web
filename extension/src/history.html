@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lịch sử tin nhắn — ZCall Web</title>
+  <link rel="stylesheet" href="history.css">
+</head>
+<body>
+  <aside id="side">
+    <header class="side-head">
+      <select id="account" aria-label="Tài khoản"></select>
+      <input id="search" type="search" placeholder="Tìm tin nhắn" aria-label="Tìm tin nhắn" autocomplete="off">
+    </header>
+    <ul id="convs" aria-label="Cuộc trò chuyện"></ul>
+    <ul id="results" aria-label="Kết quả tìm" hidden></ul>
+    <p id="sideStatus" class="muted" role="status"></p>
+  </aside>
+
+  <main id="chat">
+    <header class="chat-head">
+      <h1 id="convTitle">Chọn một cuộc trò chuyện</h1>
+      <span id="convMeta" class="muted"></span>
+    </header>
+    <div id="messages" aria-live="polite">
+      <button id="older" class="older" hidden>Tải tin cũ hơn</button>
+      <ol id="list"></ol>
+    </div>
+  </main>
+
+  <script src="native.js"></script>
+  <script src="history.js"></script>
+</body>
+</html>

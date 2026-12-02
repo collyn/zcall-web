@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="popup">
+  <header>
+    <div class="brand">
+      <img class="logo" src="../icons/icon-128.png" alt="">
+      <h1>ZCall Web</h1>
+    </div>
+    <span id="hostPill" class="pill">Đang kiểm tra</span>
+  </header>
+
+  <section class="card" aria-labelledby="callTitle">
+    <div class="card-head"><h2 id="callTitle">Cuộc gọi</h2></div>
+    <p id="callHint" class="muted small">Mở một cuộc trò chuyện trên chat.zalo.me rồi bấm nút gọi thoại / video trên thanh tiêu đề.</p>
+    <button id="openZalo" class="btn primary" type="button">Mở Zalo Web</button>
+  </section>
+
+  <section class="card" aria-labelledby="storeTitle">
+    <div class="card-head">
+      <h2 id="storeTitle">Lưu tin nhắn</h2>
+      <label class="switch" title="Lưu tin nhắn về máy"><input type="checkbox" id="storeOn" aria-label="Lưu tin nhắn về máy"><span></span></label>
+    </div>
+    <p id="storeSummary" class="muted small">—</p>
+    <div class="actions">
+      <button id="sync" class="btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.4 6.4L3 16M3 12a9 9 0 0 1 15.4-6.4L21 8M21 3v5h-5M3 21v-5h5"/></svg>Đồng bộ
+      </button>
+      <button id="history" class="btn primary" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Lịch sử
+      </button>
+    </div>
+  </section>
+
+  <footer>
+    <a href="#" id="opts">Tuỳ chọn</a>
+    <span id="version"></span>
+  </footer>
+
+  <script src="ui.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
