@@ -30,41 +30,28 @@
       <summary>Hướng dẫn cài đặt</summary>
       <ol class="steps">
         <li>
-          <b>Tải zcall-web</b> từ <a href="https://github.com/collyn/zcall-web/releases/latest" target="_blank" rel="noopener noreferrer">trang phát hành</a>, đúng file cho máy của bạn (<code>…-linux-x86_64</code>, <code>…-macos-arm64</code> cho chip Apple, <code>…-windows-x86_64.exe</code>…), và để trong thư mục <b>Tải xuống</b> (Downloads).
-          <span class="muted">Hoặc tự build: <code>cd service &amp;&amp; cargo build --release</code>, rồi đổi tên file trong lệnh dưới đây cho khớp.</span>
-        </li>
-        <li>
-          <b>Mở Terminal và chạy khối lệnh dưới đây.</b> Nó chuyển zcall-web vào một thư mục cố định rồi đăng ký với các trình duyệt có trên máy.
+          <b>Mở Terminal, dán lệnh dưới đây và nhấn Enter.</b> Lệnh tải bản zcall-web mới nhất cho máy của bạn từ <a href="https://github.com/collyn/zcall-web/releases/latest" target="_blank" rel="noopener noreferrer">trang phát hành</a>, kiểm tra SHA256, đặt vào thư mục cố định và đăng ký với các trình duyệt có trên máy.
           <div class="tabs" role="tablist" aria-label="Hệ điều hành">
             <button type="button" role="tab" data-os="linux">Linux</button>
             <button type="button" role="tab" data-os="mac">macOS</button>
             <button type="button" role="tab" data-os="win">Windows</button>
           </div>
           <div class="code" data-os="linux">
-            <pre>mkdir -p ~/.local/bin
-mv ~/Downloads/zcall-web-v*-* ~/.local/bin/zcall-web
-chmod +x ~/.local/bin/zcall-web
-~/.local/bin/zcall-web --install</pre>
+            <pre>curl -fsSL https://raw.githubusercontent.com/collyn/zcall-web/main/install.sh | sh</pre>
             <button type="button" class="copy">Sao chép</button>
           </div>
           <div class="code" data-os="mac">
-            <pre>mkdir -p ~/.local/bin
-mv ~/Downloads/zcall-web-v*-* ~/.local/bin/zcall-web
-chmod +x ~/.local/bin/zcall-web
-xattr -d com.apple.quarantine ~/.local/bin/zcall-web 2&gt;/dev/null
-~/.local/bin/zcall-web --install</pre>
+            <pre>curl -fsSL https://raw.githubusercontent.com/collyn/zcall-web/main/install.sh | sh</pre>
             <button type="button" class="copy">Sao chép</button>
           </div>
           <div class="code" data-os="win">
-            <pre>$dir = "$env:LOCALAPPDATA\Programs\zcall-web"
-New-Item -ItemType Directory -Force $dir | Out-Null
-Move-Item "$env:USERPROFILE\Downloads\zcall-web-v*-windows-*.exe" "$dir\zcall-web.exe" -Force
-&amp; "$dir\zcall-web.exe" --install</pre>
+            <pre>irm https://raw.githubusercontent.com/collyn/zcall-web/main/install.ps1 | iex</pre>
             <button type="button" class="copy">Sao chép</button>
           </div>
-          <p class="muted small" data-os="linux">Firefox bản Snap (mặc định trên Ubuntu) sẽ hỏi quyền một lần khi khởi chạy zcall-web. Trình duyệt cài bằng Flatpak và Chromium bản Snap không chạy được.</p>
-          <p class="muted small" data-os="mac">Dòng <code>xattr</code> gỡ chặn của macOS với file tải từ mạng.</p>
+          <p class="muted small" data-os="linux">Cài vào <code>~/.local/bin</code>, không cần sudo. Firefox bản Snap (mặc định trên Ubuntu) sẽ hỏi quyền một lần khi khởi chạy zcall-web. Trình duyệt cài bằng Flatpak và Chromium bản Snap không chạy được.</p>
+          <p class="muted small" data-os="mac">Mở <b>Terminal</b> (Launchpad → gõ Terminal). Cài vào <code>~/.local/bin</code>, không cần mật khẩu quản trị.</p>
           <p class="muted small" data-os="win">Chạy trong <b>PowerShell</b> (bấm Start, gõ PowerShell). Không cần quyền quản trị.</p>
+          <p class="muted small">Muốn tự làm tay hoặc tự build: xem <a href="https://github.com/collyn/zcall-web#cài-đặt" target="_blank" rel="noopener noreferrer">README</a>.</p>
         </li>
         <li><b>Tải lại extension</b> (trang <code>chrome://extensions</code> → nút tải lại của ZCall Web).</li>
         <li><b>Bấm “Kiểm tra lại”</b> ở trên — thấy <span class="pill ok">Sẵn sàng</span> là xong.</li>

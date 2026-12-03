@@ -67,7 +67,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Syntax check
-        run: for f in extension/src/*.js tools/*.mjs; do node --check "$f"; done
+        run: |
+          for f in extension/src/*.js tools/*.mjs; do node --check "$f"; done
+          sh -n install.sh
       - name: Versions agree
         run: |
           ext=$(node -p "require('./extension/manifest.json').version")

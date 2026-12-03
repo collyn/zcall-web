@@ -16,6 +16,91 @@ ZCall Web gồm hai phần:
 > [!IMPORTANT]
 > Dự án độc lập, **không liên kết, không được VNG xác nhận hay tài trợ**. Extension dùng API không chính thức của Zalo bằng chính phiên đăng nhập của bạn: Zalo có thể thay đổi làm nó ngừng chạy, và tài khoản có thể bị hạn chế. Xem [Tuyên bố miễn trừ](#tuyên-bố-miễn-trừ).
 
+## Cài đặt
+
+Cần hai thứ: chương trình **zcall-web** trên máy và **extension** trong trình duyệt.
+
+### 1. zcall-web — một lệnh
+
+**Linux / macOS** (Terminal):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/collyn/zcall-web/main/install.sh | sh
+```
+
+**Windows** (PowerShell — bấm Start, gõ PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/collyn/zcall-web/main/install.ps1 | iex
+```
+
+Lệnh tải bản mới nhất đúng cho máy bạn từ [trang phát hành](https://github.com/collyn/zcall-web/releases/latest), **kiểm tra SHA256**, đặt vào `~/.local/bin` (Windows: `%LOCALAPPDATA%\Programs\zcall-web`) rồi chạy `zcall-web --install` để đăng ký với các trình duyệt. Không cần sudo / quyền quản trị, không đụng gì ngoài thư mục người dùng. Chạy lại lệnh là cập nhật. Muốn đọc trước khi chạy: [install.sh](install.sh), [install.ps1](install.ps1).
+
+<details>
+<summary><b>Cài tay</b> (tải file, tự build, gỡ cài đặt)</summary>
+
+Tải đúng file cho máy từ [bản phát hành mới nhất](https://github.com/collyn/zcall-web/releases/latest):
+
+| Máy | File |
+|---|---|
+| Linux (Intel / AMD) | `zcall-web-v…-linux-x86_64` |
+| Linux (ARM) | `zcall-web-v…-linux-arm64` |
+| macOS chip Apple (M1 trở lên) | `zcall-web-v…-macos-arm64` |
+| macOS chip Intel | `zcall-web-v…-macos-x86_64` |
+| Windows | `zcall-web-v…-windows-x86_64.exe` |
+
+Mọi file trong bản phát hành do GitHub Actions build từ mã nguồn của repo. Kiểm tra được bằng `SHA256SUMS` đi kèm, hoặc `gh attestation verify <file> --repo collyn/zcall-web` (chứng thực nguồn build).
+
+Rồi đặt nó ở chỗ cố định và đăng ký với trình duyệt. Giả sử file đang ở thư mục Tải xuống (chỉ để một bản zcall-web ở đó):
+
+<details>
+<summary><b>Linux / macOS</b> (Terminal)</summary>
+
+```bash
+mkdir -p ~/.local/bin
+mv ~/Downloads/zcall-web-v*-* ~/.local/bin/zcall-web
+chmod +x ~/.local/bin/zcall-web
+xattr -d com.apple.quarantine ~/.local/bin/zcall-web 2>/dev/null   # chỉ macOS
+~/.local/bin/zcall-web --install
+```
+</details>
+
+<details>
+<summary><b>Windows</b> (PowerShell, không cần quyền quản trị)</summary>
+
+```powershell
+$dir = "$env:LOCALAPPDATA\Programs\zcall-web"
+New-Item -ItemType Directory -Force $dir | Out-Null
+Move-Item "$env:USERPROFILE\Downloads\zcall-web-v*-windows-*.exe" "$dir\zcall-web.exe" -Force
+& "$dir\zcall-web.exe" --install
+```
+</details>
+
+Tự build thay vì tải (Rust ≥ 1.88): `cd service && cargo build --release`, rồi dùng `service/target/release/zcall-web` thay cho file tải về.
+
+`--install` ghi đường dẫn của chính file đó cho mọi trình duyệt tìm thấy trên máy (Chrome, Chromium, Edge, Brave, Vivaldi, Opera, Firefox) — chỉ trong thư mục người dùng, không đụng tới hệ thống. Gỡ: `zcall-web --uninstall` rồi xoá file.
+
+| Hệ điều hành | Ghi vào |
+|---|---|
+| Linux | `~/.config/<trình duyệt>/NativeMessagingHosts/`, `~/.mozilla/native-messaging-hosts/` |
+| macOS | `~/Library/Application Support/<trình duyệt>/NativeMessagingHosts/` |
+| Windows | `HKCU\Software\<trình duyệt>\NativeMessagingHosts\zalo_web_call` → `%LOCALAPPDATA%\zcall-web\` |
+</details>
+
+### 2. Extension
+
+- **Chrome / Edge / Brave / Chromium** (≥ 116): giải nén file zip vào một thư mục cố định → `chrome://extensions` → bật *Developer mode* → *Load unpacked* → chọn thư mục đó. (Từ mã nguồn: chọn thư mục `extension/`.)
+- **Firefox** (≥ 130): **[bấm vào đây bằng Firefox để cài](https://github.com/collyn/zcall-web/releases/download/v0.1.2/zcall-web-extension-v0.1.2-firefox.xpi)** (v0.1.2) → *Add*. Hoặc tải file `…-firefox.xpi` rồi mở bằng Firefox (kéo thả vào cửa sổ, hoặc `about:addons` → ⚙ → *Install Add-on From File…*) → *Add*. Bản `.xpi` đã được Mozilla ký (phát hành ngoài AMO), cài vĩnh viễn như add-on bình thường. (Từ mã nguồn: `node tools/build-firefox.mjs` rồi nạp `dist/firefox/manifest.json` ở `about:debugging` — bản này chưa ký nên chỉ chạy tới khi đóng Firefox.)
+
+### 3. Kiểm tra
+
+Mở trang *Tuỳ chọn* của extension: thấy **zcall-web · Sẵn sàng** là xong. Nên bấm *Cấp quyền micro & camera* luôn ở đó. Nếu chưa thấy, tải lại extension rồi bấm *Kiểm tra lại*.
+
+### Lưu ý theo hệ điều hành
+
+- **Linux:** Firefox bản Snap (mặc định trên Ubuntu) chạy được, sẽ hỏi quyền một lần khi khởi chạy zcall-web (nhờ cổng WebExtensions của `xdg-desktop-portal` mà Ubuntu có sẵn). Trình duyệt cài bằng Flatpak và Chromium bản Snap không chạy được Native Messaging — dùng bản `.deb` / `.rpm` / gói của distro. Chia sẻ màn hình trên Wayland cần `xdg-desktop-portal` (GNOME / KDE có sẵn; Sway / Hyprland cần `-wlr` / `-hyprland`).
+- **macOS:** chia sẻ màn hình cần cấp quyền *Screen Recording* cho trình duyệt.
+
 ## Quyền riêng tư & bảo mật
 
 **Không có máy chủ nào của dự án này. Không thu thập, không thống kê, không gửi dữ liệu của bạn đi đâu cả** — ngoài chính máy chủ của Zalo, đúng những gì Zalo Web vốn đã làm.
@@ -66,71 +151,6 @@ Chính sách quyền riêng tư đầy đủ: [PRIVACY.md](PRIVACY.md). Chi ti�
 - Sao lưu / khôi phục bằng một file `.zip`.
 
 > Zalo Web chỉ được điện thoại đồng bộ khoảng **14 ngày** gần nhất, nên kho lưu bắt đầu từ lúc bạn bật tính năng. Muốn toàn bộ lịch sử cũ, hãy dùng Zalo PC.
-
-## Cài đặt
-
-### 1. zcall-web
-
-Tải từ **[bản phát hành mới nhất](https://github.com/collyn/zcall-web/releases/latest)** đúng file cho máy của bạn:
-
-| Máy | File |
-|---|---|
-| Linux (Intel / AMD) | `zcall-web-v…-linux-x86_64` |
-| Linux (ARM) | `zcall-web-v…-linux-arm64` |
-| macOS chip Apple (M1 trở lên) | `zcall-web-v…-macos-arm64` |
-| macOS chip Intel | `zcall-web-v…-macos-x86_64` |
-| Windows | `zcall-web-v…-windows-x86_64.exe` |
-
-Mọi file trong bản phát hành do GitHub Actions build từ mã nguồn của repo. Kiểm tra được bằng `SHA256SUMS` đi kèm, hoặc `gh attestation verify <file> --repo collyn/zcall-web` (chứng thực nguồn build).
-
-Rồi đặt nó ở chỗ cố định và đăng ký với trình duyệt. Giả sử file đang ở thư mục Tải xuống (chỉ để một bản zcall-web ở đó):
-
-<details open>
-<summary><b>Linux / macOS</b> (Terminal)</summary>
-
-```bash
-mkdir -p ~/.local/bin
-mv ~/Downloads/zcall-web-v*-* ~/.local/bin/zcall-web
-chmod +x ~/.local/bin/zcall-web
-xattr -d com.apple.quarantine ~/.local/bin/zcall-web 2>/dev/null   # chỉ macOS
-~/.local/bin/zcall-web --install
-```
-</details>
-
-<details>
-<summary><b>Windows</b> (PowerShell, không cần quyền quản trị)</summary>
-
-```powershell
-$dir = "$env:LOCALAPPDATA\Programs\zcall-web"
-New-Item -ItemType Directory -Force $dir | Out-Null
-Move-Item "$env:USERPROFILE\Downloads\zcall-web-v*-windows-*.exe" "$dir\zcall-web.exe" -Force
-& "$dir\zcall-web.exe" --install
-```
-</details>
-
-Tự build thay vì tải (Rust ≥ 1.88): `cd service && cargo build --release`, rồi dùng `service/target/release/zcall-web` thay cho file tải về.
-
-`--install` ghi đường dẫn của chính file đó cho mọi trình duyệt tìm thấy trên máy (Chrome, Chromium, Edge, Brave, Vivaldi, Opera, Firefox) — chỉ trong thư mục người dùng, không đụng tới hệ thống. Gỡ: `zcall-web --uninstall` rồi xoá file.
-
-| Hệ điều hành | Ghi vào |
-|---|---|
-| Linux | `~/.config/<trình duyệt>/NativeMessagingHosts/`, `~/.mozilla/native-messaging-hosts/` |
-| macOS | `~/Library/Application Support/<trình duyệt>/NativeMessagingHosts/` |
-| Windows | `HKCU\Software\<trình duyệt>\NativeMessagingHosts\zalo_web_call` → `%LOCALAPPDATA%\zcall-web\` |
-
-### 2. Extension
-
-Tải `zcall-web-extension-v…-chrome.zip` hoặc `…-firefox.xpi` từ cùng [bản phát hành](https://github.com/collyn/zcall-web/releases/latest) (hoặc dùng thẳng mã nguồn):
-
-- **Chrome / Edge / Brave / Chromium** (≥ 116): giải nén file zip vào một thư mục cố định → `chrome://extensions` → bật *Developer mode* → *Load unpacked* → chọn thư mục đó. (Từ mã nguồn: chọn thư mục `extension/`.)
-- **Firefox** (≥ 130): **[bấm vào đây bằng Firefox để cài](https://github.com/collyn/zcall-web/releases/download/v0.1.2/zcall-web-extension-v0.1.2-firefox.xpi)** (v0.1.2) → *Add*. Hoặc tải file `…-firefox.xpi` rồi mở bằng Firefox (kéo thả vào cửa sổ, hoặc `about:addons` → ⚙ → *Install Add-on From File…*) → *Add*. Bản `.xpi` đã được Mozilla ký (phát hành ngoài AMO), cài vĩnh viễn như add-on bình thường. (Từ mã nguồn: `node tools/build-firefox.mjs` rồi nạp `dist/firefox/manifest.json` ở `about:debugging` — bản này chưa ký nên chỉ chạy tới khi đóng Firefox.)
-
-Mở trang *Tuỳ chọn* của extension: thấy **zcall-web · Sẵn sàng** là xong. Nên bấm *Cấp quyền micro & camera* luôn ở đó.
-
-### Lưu ý theo hệ điều hành
-
-- **Linux:** Firefox bản Snap (mặc định trên Ubuntu) chạy được, sẽ hỏi quyền một lần khi khởi chạy zcall-web (nhờ cổng WebExtensions của `xdg-desktop-portal` mà Ubuntu có sẵn). Trình duyệt cài bằng Flatpak và Chromium bản Snap không chạy được Native Messaging — dùng bản `.deb` / `.rpm` / gói của distro. Chia sẻ màn hình trên Wayland cần `xdg-desktop-portal` (GNOME / KDE có sẵn; Sway / Hyprland cần `-wlr` / `-hyprland`).
-- **macOS:** chia sẻ màn hình cần cấp quyền *Screen Recording* cho trình duyệt.
 
 ## Sử dụng
 
