@@ -90,7 +90,7 @@ Tự build thay vì tải (Rust ≥ 1.88): `cd service && cargo build --release`
 ### 2. Extension
 
 - **Chrome / Edge / Brave / Chromium** (≥ 116): giải nén file zip vào một thư mục cố định → `chrome://extensions` → bật *Developer mode* → *Load unpacked* → chọn thư mục đó. (Từ mã nguồn: chọn thư mục `extension/`.)
-- **Firefox** (≥ 130): **[bấm vào đây bằng Firefox để cài](https://github.com/collyn/zcall-web/releases/download/v0.1.2/zcall-web-extension-v0.1.2-firefox.xpi)** (v0.1.2) → *Add*. Hoặc tải file `…-firefox.xpi` rồi mở bằng Firefox (kéo thả vào cửa sổ, hoặc `about:addons` → ⚙ → *Install Add-on From File…*) → *Add*. Bản `.xpi` đã được Mozilla ký (phát hành ngoài AMO), cài vĩnh viễn như add-on bình thường. (Từ mã nguồn: `node tools/build-firefox.mjs` rồi nạp `dist/firefox/manifest.json` ở `about:debugging` — bản này chưa ký nên chỉ chạy tới khi đóng Firefox.)
+- **Firefox** (≥ 130): **[bấm vào đây bằng Firefox để cài](https://github.com/collyn/zcall-web/releases/download/v0.1.3/zcall-web-extension-v0.1.3-firefox.xpi)** (v0.1.3) → *Add*. Hoặc tải file `…-firefox.xpi` rồi mở bằng Firefox (kéo thả vào cửa sổ, hoặc `about:addons` → ⚙ → *Install Add-on From File…*) → *Add*. Bản `.xpi` đã được Mozilla ký (phát hành ngoài AMO), cài vĩnh viễn như add-on bình thường. (Từ mã nguồn: `node tools/build-firefox.mjs` rồi nạp `dist/firefox/manifest.json` ở `about:debugging` — bản này chưa ký nên chỉ chạy tới khi đóng Firefox.)
 
 ### 3. Kiểm tra
 

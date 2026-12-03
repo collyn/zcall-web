@@ -1,6 +1,6 @@
 [package]
 name = "zcall-web"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2021"
 description = "Native Messaging host for Zalo calls from chat.zalo.me: UDP relay transport, ZRTP framing, SRTP, RTCP, H.264 packetization"
 license = "BSD-3-Clause"
