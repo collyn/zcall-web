@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ZCall Web",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzd/hsiM8Li3wWrGpv+qSnJTg2q/got5i5y5d67744v0zttvIT6CY2Cgm1BYqvp8R+0z9mEoLg0DzbsgC/gzkzg8ltZl50GnmjrJ6CVaDOLbewQpyX/G8mKPv7w5+rH4yJXuYJqAUum6MW7Huq0XZ3xJzjlH8IqBC4IqWAqjqlxfNxOzErJKHxxnq+sPUxS6EhaGcTX8+Q/6JcINX1HH3t1NTUsR8BgMhO2k2BxGg33V0OQJaeE3GOZ33WvwuKt92A6dKC+gH4jx7a4dY4E+TNKAGPIhnbzRctaAucfBqAZcb5Tmdb8/ZVFn7fKhwYs+tkgwzP3Aqp09rCIuVIcPWNQIDAQAB",
   "description": "Gọi thoại, gọi video (1-1 và nhóm) và lưu tin nhắn về máy cho Zalo Web. Không gửi dữ liệu đi đâu. Không liên kết với VNG.",
   "icons": {

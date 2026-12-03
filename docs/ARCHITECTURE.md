@@ -33,7 +33,7 @@ zcall-web (Rust)               trình duyệt tự khởi chạy, tự thoát kh
 ## Native Messaging
 
 - Tên host: `zalo_web_call`. Đăng ký bằng `zcall-web --install` (`service/src/install.rs`): Linux / macOS ghi manifest vào thư mục `NativeMessagingHosts` của từng trình duyệt trong thư mục người dùng; Windows ghi manifest vào `%LOCALAPPDATA%\zcall-web\` và khoá `HKCU\Software\<trình duyệt>\NativeMessagingHosts\zalo_web_call`.
-- Chỉ extension có ID `belkcmmemknbhomkipfhjgbkcjlncddm` (Chrome, cố định nhờ `key` trong manifest) hoặc `zcall-web@collyn` (Firefox) được khởi chạy host. ID khác: `zcall-web --install --chrome-id <id>`.
+- Chỉ extension có ID `pipkijbndmlmgifpomegefhflkfbbapb` (Chrome Web Store), `belkcmmemknbhomkipfhjgbkcjlncddm` (Chrome, bản nạp từ mã nguồn, cố định nhờ `key` trong manifest) hoặc `zcall-web@collyn` (Firefox) được khởi chạy host. ID khác: `zcall-web --install --chrome-id <id>`.
 - Mỗi `connectNative` = một tiến trình = tối đa một cuộc gọi. Cổng đóng → stdin hết → host kết thúc cuộc gọi rồi thoát. Kho lưu trữ dùng cổng riêng, không cần cuộc gọi.
 - Khung: `u32` độ dài + JSON UTF-8. Tin từ host ≤ 1 MB (giới hạn của trình duyệt); media đi dạng base64.
 

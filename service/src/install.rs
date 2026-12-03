@@ -18,8 +18,9 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 pub const HOST_NAME: &str = "zalo_web_call";
-/// ID of the extension as loaded from this repository (fixed by `key` in its manifest).
-pub const CHROME_EXTENSION_ID: &str = "belkcmmemknbhomkipfhjgbkcjlncddm";
+/// Chrome IDs allowed to start the host: the Chrome Web Store item, and the repository
+/// build loaded unpacked (ID fixed by `key` in its manifest).
+pub const CHROME_EXTENSION_IDS: [&str; 2] = ["pipkijbndmlmgifpomegefhflkfbbapb", "belkcmmemknbhomkipfhjgbkcjlncddm"];
 pub const FIREFOX_EXTENSION_ID: &str = "zcall-web@collyn";
 const DESCRIPTION: &str = "ZCall Web media bridge (zcall-web)";
 
@@ -154,7 +155,8 @@ fn exe_path() -> Result<PathBuf, String> {
 fn manifest(family: Family, exe: &Path, extra_chrome_ids: &[String]) -> Value {
     let mut m = json!({ "name": HOST_NAME, "description": DESCRIPTION, "path": exe, "type": "stdio" });
     if family == Family::Chrome {
-        let origins: Vec<String> = std::iter::once(CHROME_EXTENSION_ID)
+        let origins: Vec<String> = CHROME_EXTENSION_IDS
+            .into_iter()
             .chain(extra_chrome_ids.iter().map(String::as_str))
             .map(|id| format!("chrome-extension://{id}/"))
             .collect();
