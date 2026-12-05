@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/zcall-web/pipkijbndmlmgifpomegefhflkfbbapb"><img src="https://img.shields.io/badge/Chrome_Web_Store-C%C3%A0i_%C4%91%E1%BA%B7t-4285F4?style=for-the-badge&logo=chromewebstore&logoColor=white" alt="Cài từ Chrome Web Store"></a>
   &nbsp;
-  <a href="https://github.com/collyn/zcall-web/releases/download/v0.1.3/zcall-web-extension-v0.1.3-firefox.xpi"><img src="https://img.shields.io/badge/Firefox_Add--on-C%C3%A0i_%C4%91%E1%BA%B7t-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white" alt="Cài add-on cho Firefox"></a>
+  <a href="https://github.com/collyn/zcall-web/releases/download/v0.1.4/zcall-web-extension-v0.1.4-firefox.xpi"><img src="https://img.shields.io/badge/Firefox_Add--on-C%C3%A0i_%C4%91%E1%BA%B7t-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white" alt="Cài add-on cho Firefox"></a>
 </p>
 
 ---
@@ -96,7 +96,7 @@ Tự build thay vì tải (Rust ≥ 1.88): `cd service && cargo build --release`
 ### 2. Extension
 
 - **Chrome / Edge / Brave / Chromium** (≥ 116): **[cài từ Chrome Web Store](https://chromewebstore.google.com/detail/zcall-web/pipkijbndmlmgifpomegefhflkfbbapb)** → *Thêm vào Chrome* (Edge / Brave: *Get* / *Add to Brave*). Extension tự cập nhật. (Cài tay hoặc từ mã nguồn: giải nén file zip trong bản phát hành vào một thư mục cố định — hoặc dùng thư mục `extension/` — rồi `chrome://extensions` → bật *Developer mode* → *Load unpacked* → chọn thư mục đó.)
-- **Firefox** (≥ 130): **[bấm vào đây bằng Firefox để cài](https://github.com/collyn/zcall-web/releases/download/v0.1.3/zcall-web-extension-v0.1.3-firefox.xpi)** (v0.1.3) → *Add*. Hoặc tải file `…-firefox.xpi` rồi mở bằng Firefox (kéo thả vào cửa sổ, hoặc `about:addons` → ⚙ → *Install Add-on From File…*) → *Add*. Bản `.xpi` đã được Mozilla ký (phát hành ngoài AMO), cài vĩnh viễn như add-on bình thường. (Từ mã nguồn: `node tools/build-firefox.mjs` rồi nạp `dist/firefox/manifest.json` ở `about:debugging` — bản này chưa ký nên chỉ chạy tới khi đóng Firefox.)
+- **Firefox** (≥ 130): **[bấm vào đây bằng Firefox để cài](https://github.com/collyn/zcall-web/releases/download/v0.1.4/zcall-web-extension-v0.1.4-firefox.xpi)** (v0.1.4) → *Add*. Hoặc tải file `…-firefox.xpi` rồi mở bằng Firefox (kéo thả vào cửa sổ, hoặc `about:addons` → ⚙ → *Install Add-on From File…*) → *Add*. Bản `.xpi` đã được Mozilla ký (phát hành ngoài AMO), cài vĩnh viễn như add-on bình thường. (Từ mã nguồn: `node tools/build-firefox.mjs` rồi nạp `dist/firefox/manifest.json` ở `about:debugging` — bản này chưa ký nên chỉ chạy tới khi đóng Firefox.)
 
 ### 3. Kiểm tra
 
