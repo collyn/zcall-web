@@ -83,6 +83,12 @@ pub struct CallParams {
     pub sess_id: String,
     /// `"ip:port"` of the relays (IPv4).
     pub servers: Vec<String>,
+    /// `zrtc_config.srtpKey` of the call setup. When Zalo sends one (30 bytes or
+    /// more) it is the SRTP master of the call, as in ZaloCall's parseCallConfig;
+    /// the `sessId` key is then only the fallback, taken once a packet of the
+    /// peer authenticates with it.
+    #[serde(default)]
+    pub srtp_key: Option<String>,
 }
 
 #[derive(Debug, Clone, serde::Serialize)]
@@ -124,6 +130,8 @@ pub enum Event {
     PeerMedia {
         server: SocketAddr,
     },
+    /// A line for the call log (no key material).
+    Diag(String),
 }
 
 struct InitState {
@@ -160,6 +168,8 @@ pub type Out = Vec<(SocketAddr, Vec<u8>)>;
 pub struct Call {
     pub params: CallParams,
     keys: SessionKeys,
+    alt_keys: Option<SessionKeys>,
+    diag_sent: bool,
     servers: Vec<SocketAddr>,
     replies: Vec<Reply>,
     refused: usize,
@@ -204,7 +214,16 @@ impl Call {
         if params.sess_id.len() > 512 {
             return Err("sessId too long".into());
         }
-        let keys = SessionKeys::from_sess_id(&params.sess_id).ok_or("sessId shorter than 30 bytes")?;
+        let sess_keys = SessionKeys::from_sess_id(&params.sess_id).ok_or("sessId shorter than 30 bytes")?;
+        let config_keys = params
+            .srtp_key
+            .as_deref()
+            .filter(|k| k.len() <= 512 && k.as_bytes().get(..30) != params.sess_id.as_bytes().get(..30))
+            .and_then(SessionKeys::from_group_key);
+        let (keys, alt_keys) = match config_keys {
+            Some(k) => (k, Some(sess_keys)),
+            None => (sess_keys, None),
+        };
         let mut servers: Vec<SocketAddr> = Vec::new();
         for a in params.servers.iter().take(MAX_SERVERS).filter_map(|s| relay_addr(s)) {
             if !servers.contains(&a) {
@@ -219,6 +238,8 @@ impl Call {
         Ok(Self {
             params,
             keys,
+            alt_keys,
+            diag_sent: false,
             servers,
             replies: Vec::new(),
             refused: 0,
@@ -418,6 +439,67 @@ impl Call {
         self.rtcp_out(true, &pli).into_iter().collect()
     }
 
+    /// Authenticate and decrypt a packet of the peer. Tries the expected rollover
+    /// counter, then 0 and its neighbours (the peer restarted its sequence), as
+    /// zalo-for-linux does; then the same with the other key (`sessId` when
+    /// the call has an `srtpKey`), which becomes the key of the call in both
+    /// directions once a packet authenticates with it.
+    fn open(&mut self, rtp: &[u8], video: bool, events: &mut Vec<Event>) -> Option<(crate::srtp::Unprotected, u32)> {
+        let view = RtpView::parse(rtp)?;
+        let guess = if video { self.v_rx_roc.guess(view.seq) } else { self.rx_roc.guess(view.seq) };
+        let mut rocs = vec![guess, 0, guess.wrapping_add(1)];
+        if guess > 0 {
+            rocs.push(guess - 1);
+        }
+        rocs.dedup();
+        for &roc in &rocs {
+            if let Some(p) = self.keys.unprotect(rtp, roc) {
+                return Some((p, roc));
+            }
+        }
+        let alt = self.alt_keys.as_ref()?;
+        for &roc in &rocs {
+            if let Some(p) = alt.unprotect(rtp, roc) {
+                self.keys = self.alt_keys.take()?;
+                events
+                    .push(Event::Diag("the peer uses the sessId key, not zrtc_config.srtpKey: switched to it".into()));
+                return Some((p, roc));
+            }
+        }
+        None
+    }
+
+    /// Once per call: what the first packet that did not authenticate looked like.
+    fn diag_bad_auth(&mut self, kind: &str, rtp: &[u8], events: &mut Vec<Event>) {
+        if self.diag_sent {
+            return;
+        }
+        self.diag_sent = true;
+        let head: String = rtp.iter().take(20).map(|b| format!("{b:02x}")).collect();
+        let line = match RtpView::parse(rtp) {
+            Some(v) => {
+                let who = if v.ssrc == self.params.peer_uid {
+                    "peer"
+                } else if v.ssrc == self.params.local_uid {
+                    "self"
+                } else {
+                    "other"
+                };
+                format!(
+                    "{kind} packet does not authenticate: {} bytes, header {}, pt {}, seq {}, ssrc {} ({who}), srtpKey {}, head {head}",
+                    rtp.len(),
+                    v.header_len,
+                    v.payload_type,
+                    v.seq,
+                    v.ssrc,
+                    if self.alt_keys.is_some() { "and sessId tried" } else { "none" },
+                )
+            }
+            None => format!("{kind} packet is not RTP: {} bytes, head {head}", rtp.len()),
+        };
+        events.push(Event::Diag(line));
+    }
+
     /// A UDP datagram from `from`: packets to send back (NACK / PLI) and events.
     pub fn on_packet(&mut self, from: SocketAddr, buf: &[u8], now: Instant) -> (Out, Vec<Event>) {
         let mut out = Out::new();
@@ -445,29 +527,27 @@ impl Call {
                     init.finish_at = Some(now + INIT_WAIT);
                 }
             }
-            Some(Incoming::Media { msg_type: msg::AUDIO_RTP_DOWN, rtp }) => {
-                let Some(view) = RtpView::parse(rtp) else { return (out, events) };
-                let roc = self.rx_roc.guess(view.seq);
-                match self.keys.unprotect(rtp, roc) {
-                    Some(p) => {
-                        self.rx_roc.accept(p.seq, roc);
-                        self.feedback.on_rtp(false, rtp, ms);
-                        self.stats.rx_audio += 1;
-                        self.rx_last_second += 1;
-                        if self.media_from.is_none() {
-                            self.media_from = Some(from);
-                            events.push(Event::PeerMedia { server: from });
-                        }
-                        events.push(Event::Audio { seq: p.seq, payload: p.payload });
+            Some(Incoming::Media { msg_type: msg::AUDIO_RTP_DOWN, rtp }) => match self.open(rtp, false, &mut events) {
+                Some((p, roc)) => {
+                    self.rx_roc.accept(p.seq, roc);
+                    self.feedback.on_rtp(false, rtp, ms);
+                    self.stats.rx_audio += 1;
+                    self.rx_last_second += 1;
+                    if self.media_from.is_none() {
+                        self.media_from = Some(from);
+                        events.push(Event::PeerMedia { server: from });
                     }
-                    None => self.stats.rx_bad_auth += 1,
+                    events.push(Event::Audio { seq: p.seq, payload: p.payload });
                 }
-            }
-            Some(Incoming::Media { msg_type: msg::VIDEO_DOWN, rtp }) => {
-                let Some(view) = RtpView::parse(rtp) else { return (out, events) };
-                let roc = self.v_rx_roc.guess(view.seq);
-                let Some(p) = self.keys.unprotect(rtp, roc) else {
+                None => {
                     self.stats.rx_bad_auth += 1;
+                    self.diag_bad_auth("audio", rtp, &mut events);
+                }
+            },
+            Some(Incoming::Media { msg_type: msg::VIDEO_DOWN, rtp }) => {
+                let Some((p, roc)) = self.open(rtp, true, &mut events) else {
+                    self.stats.rx_bad_auth += 1;
+                    self.diag_bad_auth("video", rtp, &mut events);
                     return (out, events);
                 };
                 self.v_rx_roc.accept(p.seq, roc);

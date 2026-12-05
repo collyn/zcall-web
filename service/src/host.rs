@@ -96,6 +96,7 @@ fn event_json(ev: Event) -> Value {
         Event::Video { key, ts, data } => json!({"op": "video", "key": key, "ts": ts, "d": B64.encode(data)}),
         Event::KeyFrame { why } => json!({"op": "keyframe", "why": why}),
         Event::PeerMedia { server } => json!({"op": "peerMedia", "server": server.to_string()}),
+        Event::Diag(line) => json!({"op": "diag", "d": line}),
     }
 }
 

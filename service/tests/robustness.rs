@@ -19,6 +19,7 @@ fn params(servers: &[&str]) -> CallParams {
         peer_uid: 222,
         sess_id: SESS.into(),
         servers: servers.iter().map(|s| (*s).to_string()).collect(),
+        srtp_key: None,
     }
 }
 

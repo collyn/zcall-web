@@ -102,6 +102,7 @@ fn call_flow_picks_fastest_and_round_trips_audio() {
         peer_uid: 222,
         sess_id: sess.clone(),
         servers: servers.clone(),
+        srtp_key: None,
     })
     .unwrap();
     let t0 = Instant::now();
@@ -139,6 +140,79 @@ fn call_flow_picks_fastest_and_round_trips_audio() {
         other => panic!("{other:?}"),
     }
     assert_eq!(c.stop().len(), 1);
+}
+
+fn started_call(srtp_key: Option<&str>) -> (Call, std::net::SocketAddr, Instant) {
+    let server = "192.0.2.1:4200";
+    let mut c = Call::new(CallParams {
+        role: Role::Caller,
+        call_id: 5,
+        local_uid: 111,
+        peer_uid: 222,
+        sess_id: v()["sessId"].as_str().unwrap().to_string(),
+        servers: vec![server.to_string()],
+        srtp_key: srtp_key.map(str::to_string),
+    })
+    .unwrap();
+    let t0 = Instant::now();
+    c.prepare(t0);
+    c.on_packet(server.parse().unwrap(), &init_reply(66), t0 + Duration::from_millis(20));
+    let (kept, _) = c.start(Some(server), t0 + Duration::from_secs(1)).unwrap();
+    (c, kept, t0 + Duration::from_secs(2))
+}
+
+fn down_audio(keys: &SessionKeys, seq: u16, roc: u32, payload: &[u8]) -> Vec<u8> {
+    let mut down = vec![4u8];
+    down.extend(keys.protect(&rtp::audio_header(seq, 0, 222, 0, false), payload, seq, 222, roc));
+    down
+}
+
+const KEY: &str = "0123456789abcdefghijklmnopqrstuvwxyz";
+
+#[test]
+fn srtp_key_of_the_call_config_is_the_key_from_the_start() {
+    let peer = SessionKeys::from_group_key(KEY).unwrap();
+    let (mut c, kept, now) = started_call(Some(KEY));
+    let (_, pkt) = c.send_audio(b"opus-frame").unwrap();
+    assert_eq!(peer.unprotect(&pkt[5..], 0).unwrap().payload, b"opus-frame");
+    let ev = c.on_packet(kept, &down_audio(&peer, 9, 0, b"hello"), now).1;
+    assert!(matches!(&ev[..], [Event::PeerMedia { .. }, Event::Audio { seq: 9, .. }]), "{ev:?}");
+    assert_eq!(c.stats.rx_bad_auth, 0);
+}
+
+#[test]
+fn peer_on_the_sess_id_key_switches_the_call_to_it() {
+    let sess = v()["sessId"].as_str().unwrap().to_string();
+    let peer = SessionKeys::from_sess_id(&sess).unwrap();
+    let (mut c, kept, now) = started_call(Some(KEY));
+    let ev = c.on_packet(kept, &down_audio(&peer, 9, 0, b"hello"), now).1;
+    assert!(matches!(&ev[..], [Event::Diag(_), Event::PeerMedia { .. }, Event::Audio { seq: 9, .. }]), "{ev:?}");
+    assert_eq!(c.stats.rx_bad_auth, 0);
+    // what we send from now on opens with the peer's key
+    let (_, pkt) = c.send_audio(b"opus-frame").unwrap();
+    assert_eq!(peer.unprotect(&pkt[5..], 0).unwrap().payload, b"opus-frame");
+}
+
+#[test]
+fn unknown_key_is_counted_and_described_once() {
+    let other = SessionKeys::from_group_key("zyxwvutsrqponmlkjihgfedcba9876543210").unwrap();
+    let (mut c, kept, now) = started_call(None);
+    let ev = c.on_packet(kept, &down_audio(&other, 9, 0, b"hello"), now).1;
+    match &ev[..] {
+        [Event::Diag(line)] => assert!(line.contains("ssrc 222 (peer)") && line.contains("srtpKey none"), "{line}"),
+        other => panic!("{other:?}"),
+    }
+    assert!(c.on_packet(kept, &down_audio(&other, 10, 0, b"hello"), now).1.is_empty());
+    assert_eq!(c.stats.rx_bad_auth, 2);
+}
+
+#[test]
+fn peer_whose_rollover_counter_is_ahead_is_heard() {
+    let sess = v()["sessId"].as_str().unwrap().to_string();
+    let peer = SessionKeys::from_sess_id(&sess).unwrap();
+    let (mut c, kept, now) = started_call(None);
+    let ev = c.on_packet(kept, &down_audio(&peer, 3, 1, b"hello"), now).1;
+    assert!(matches!(&ev[..], [Event::PeerMedia { .. }, Event::Audio { seq: 3, .. }]), "{ev:?}");
 }
 
 // ---- RTCP and video, against zcall's rtcp.js / video.js (tests/vectors2.json) ----
@@ -226,6 +300,7 @@ fn delta_frames_wait_for_our_first_key_frame() {
         peer_uid: 222,
         sess_id: sess,
         servers: servers.clone(),
+        srtp_key: None,
     })
     .unwrap();
     let t0 = Instant::now();

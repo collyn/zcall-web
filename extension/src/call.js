@@ -63,6 +63,18 @@ function extendData(server, publicAddr, extra = {}) {
   });
 }
 
+// What the call setup says about media encryption, for the log: names and
+// lengths only, never a key.
+function srtpInfo(cfg) {
+  const c = parseMaybeJson(cfg) || {};
+  return { srtpMode: c.srtpMode, srtpKey: typeof c.srtpKey === 'string' ? c.srtpKey.length : 0, keys: Object.keys(c).join(',') };
+}
+const srtpKeyOf = (cfg) => { const k = (parseMaybeJson(cfg) || {}).srtpKey; return typeof k === 'string' && k.length >= 30 ? k : undefined; };
+function peerInfo(ext) {
+  const e = parseMaybeJson(ext) || {};
+  return { platform: e.platform, srtpMode: e.srtpMode, srtcp: e.srtcp, packetMode: e.packetMode, newZrtc: e.newZrtc, callType: e.callType };
+}
+
 // ---- Zalo API ------------------------------------------------------------------
 const cancelCall = () => zalo('/api/voicecall/cancel', { callerId: call.peerId, callId: call.callId, callType: call.video ? 1 : 0, status: 0 });
 const endCall = () => zalo('/api/voicecall/endcall', { uidTo: call.peerId, callId: call.callId, status: 3 });
@@ -236,9 +248,10 @@ async function outgoing(uid) {
     return;
   }
   call.sessId = d.sessId;
+  log('zrtc_config', srtpInfo(d.zrtc_config));
   const prepared = await call.svc.op('prepare', {
     role: 'caller', callId: call.callId, localUid: Number(d.fromId), peerUid: Number(d.toId),
-    sessId: d.sessId, servers: d.servers.map((s) => s.rtpaddr),
+    sessId: d.sessId, servers: d.servers.map((s) => s.rtpaddr), srtpKey: srtpKeyOf(d.zrtc_config),
   }, 'prepared');
   if (!prepared.ok) {
     cancelCall();
@@ -292,7 +305,10 @@ function onCallerEvent(act, d) {
     const p = parseMaybeJson(d.params);
     const st = Number(d.status || p.status || 0);
     if (st !== 0) finish(st === 3 ? 'Người nhận từ chối' : 'Người nhận không nghe được', LOG.DECLINED);
-    else callerStart(p.rtpSerIp || null);
+    else {
+      log('answer from', peerInfo(p.extendData));
+      callerStart(p.rtpSerIp || null);
+    }
   }
 }
 
@@ -309,6 +325,8 @@ async function incoming(callId) {
   call.peerId = String(d.uidN);
   call.sessId = d.session || p.sessId;
   setVideoMode(parseMaybeJson(p.extendData).callType === 1);
+  call.zrtcConfig = p.zrtc_config ?? d.zrtc_config;
+  log('request from', peerInfo(p.extendData), 'zrtc_config', srtpInfo(call.zrtcConfig));
   setPeer(p.Dname || 'Cuộc gọi đến', p.avatar);
   setPhase('incoming');
   status(call.video ? 'Cuộc gọi video đến' : 'Cuộc gọi thoại đến');
@@ -338,7 +356,7 @@ async function accept(withCamera) {
   }
   const prepared = await call.svc.op('prepare', {
     role: 'callee', callId: call.callId, localUid: Number(d.uidTo), peerUid: Number(d.uidFrom),
-    sessId: call.sessId, servers: [d.rtpAddress],
+    sessId: call.sessId, servers: [d.rtpAddress], srtpKey: srtpKeyOf(call.zrtcConfig),
   }, 'prepared').catch((e) => ({ ok: false, error: e.message }));
   if (!prepared.ok) log('callee InitZRTP', prepared);
   const server = { rtpaddr: d.rtpAddress, rtcpaddr: d.rtcpAddress };

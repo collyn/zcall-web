@@ -42,7 +42,7 @@ zcall-web (Rust)               trình duyệt tự khởi chạy, tự thoát kh
 | Hướng | Tin nhắn | Ghi chú |
 |---|---|---|
 | → | `{"op":"hello"}` / ← `{"op":"hello","ok":true,"version"}` | |
-| → | `{"op":"prepare","role":"caller"\|"callee","callId","localUid","peerUid","sessId","servers":["ip:port",…]}` | thử các máy chủ cuộc gọi, chọn cái trả lời nhanh nhất |
+| → | `{"op":"prepare","role":"caller"\|"callee","callId","localUid","peerUid","sessId","servers":["ip:port",…],"srtpKey"?}` | thử các máy chủ cuộc gọi, chọn cái trả lời nhanh nhất. `srtpKey` = `zrtc_config.srtpKey` nếu Zalo gửi: đó là khoá SRTP của cuộc gọi, không có thì dùng 30 byte đầu của `sessId` |
 | ← | `{"op":"prepared","ok","best":{"server","rttMs"},"answered","refused"}` | |
 | → | `{"op":"start","server"\|null}` / ← `{"op":"started","server"}` | bắt đầu gửi / nhận media |
 | → | `{"op":"stop"}` / ← `{"op":"stopped"}` | |

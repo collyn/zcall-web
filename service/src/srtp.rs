@@ -1,7 +1,7 @@
 //! SRTP `AES_CM_128_HMAC_SHA1_80` as Zalo's relay calls use it.
 //!
-//! Master key + salt are the first 30 bytes of the call's `sessId` (when the
-//! call config carries no separate `srtpKey`); session keys come from the
+//! Master key + salt are the first 30 bytes of the call config's `srtpKey`, or
+//! of the call's `sessId` when the config carries none; session keys come from the
 //! RFC 3711 key derivation. Ported from zalo-for-linux
 //! `native/engines/zcall/native-engine/srtp-aes.js` (BSD-3-Clause, see NOTICE).
 

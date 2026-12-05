@@ -75,6 +75,7 @@ class Service {
         return;
       case 'peerMedia': if (this.onPeerMedia) this.onPeerMedia(m.server); return;
       case 'stats': this.lastStats = m.stats; this.log('stats', m.stats); return;
+      case 'diag': this.log('diag', m.d); return;
       default:
     }
     const i = this.waiters.findIndex((w) => w.op === m.op || (m.op === 'error' && m.for === w.op));
