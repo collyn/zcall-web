@@ -6,6 +6,12 @@
 
 <p align="center">Chrome · Edge · Brave · Firefox &nbsp;|&nbsp; Linux · macOS · Windows &nbsp;|&nbsp; <a href="LICENSE">BSD-3-Clause</a></p>
 
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/zcall-web/pipkijbndmlmgifpomegefhflkfbbapb"><img src="https://img.shields.io/badge/Chrome_Web_Store-C%C3%A0i_%C4%91%E1%BA%B7t-4285F4?style=for-the-badge&logo=chromewebstore&logoColor=white" alt="Cài từ Chrome Web Store"></a>
+  &nbsp;
+  <a href="https://github.com/collyn/zcall-web/releases/download/v0.1.3/zcall-web-extension-v0.1.3-firefox.xpi"><img src="https://img.shields.io/badge/Firefox_Add--on-C%C3%A0i_%C4%91%E1%BA%B7t-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white" alt="Cài add-on cho Firefox"></a>
+</p>
+
 ---
 
 ZCall Web gồm hai phần:
@@ -89,7 +95,7 @@ Tự build thay vì tải (Rust ≥ 1.88): `cd service && cargo build --release`
 
 ### 2. Extension
 
-- **Chrome / Edge / Brave / Chromium** (≥ 116): giải nén file zip vào một thư mục cố định → `chrome://extensions` → bật *Developer mode* → *Load unpacked* → chọn thư mục đó. (Từ mã nguồn: chọn thư mục `extension/`.)
+- **Chrome / Edge / Brave / Chromium** (≥ 116): **[cài từ Chrome Web Store](https://chromewebstore.google.com/detail/zcall-web/pipkijbndmlmgifpomegefhflkfbbapb)** → *Thêm vào Chrome* (Edge / Brave: *Get* / *Add to Brave*). Extension tự cập nhật. (Cài tay hoặc từ mã nguồn: giải nén file zip trong bản phát hành vào một thư mục cố định — hoặc dùng thư mục `extension/` — rồi `chrome://extensions` → bật *Developer mode* → *Load unpacked* → chọn thư mục đó.)
 - **Firefox** (≥ 130): **[bấm vào đây bằng Firefox để cài](https://github.com/collyn/zcall-web/releases/download/v0.1.3/zcall-web-extension-v0.1.3-firefox.xpi)** (v0.1.3) → *Add*. Hoặc tải file `…-firefox.xpi` rồi mở bằng Firefox (kéo thả vào cửa sổ, hoặc `about:addons` → ⚙ → *Install Add-on From File…*) → *Add*. Bản `.xpi` đã được Mozilla ký (phát hành ngoài AMO), cài vĩnh viễn như add-on bình thường. (Từ mã nguồn: `node tools/build-firefox.mjs` rồi nạp `dist/firefox/manifest.json` ở `about:debugging` — bản này chưa ký nên chỉ chạy tới khi đóng Firefox.)
 
 ### 3. Kiểm tra
@@ -183,7 +189,7 @@ cd service
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 ```
 
-Phát hành: đặt cùng một phiên bản trong `extension/manifest.json` và `service/Cargo.toml`, cập nhật link `.xpi` ở mục Cài đặt, rồi đẩy tag `v<phiên bản>` (ví dụ `git tag v0.1.0 && git push origin v0.1.0`). GitHub Actions build zcall-web cho 5 nền tảng, đóng gói extension cho Chrome, gửi bản Firefox cho Mozilla ký (kênh *unlisted*, cần secret `AMO_JWT_ISSUER` / `AMO_JWT_SECRET`), tạo `SHA256SUMS` + chứng thực nguồn build, và tạo một bản phát hành **nháp** để bạn xem lại rồi bấm *Publish*.
+Phát hành: đặt cùng một phiên bản trong `extension/manifest.json` và `service/Cargo.toml`, cập nhật link `.xpi` ở nút Firefox đầu trang và ở mục Cài đặt, rồi đẩy tag `v<phiên bản>` (ví dụ `git tag v0.1.0 && git push origin v0.1.0`). GitHub Actions build zcall-web cho 5 nền tảng, đóng gói extension cho Chrome, gửi bản Firefox cho Mozilla ký (kênh *unlisted*, cần secret `AMO_JWT_ISSUER` / `AMO_JWT_SECRET`), tạo `SHA256SUMS` + chứng thực nguồn build, và tạo một bản phát hành **nháp** để bạn xem lại rồi bấm *Publish*.
 
 Extension là JavaScript thuần, sửa xong chỉ cần tải lại extension (và tab chat.zalo.me nếu sửa `page-hook.js` / `content.js`). `service/tests/vectors*.json` được sinh từ cài đặt JavaScript gốc của engine cuộc gọi, để bảo đảm bản Rust cho ra đúng từng byte.
 
